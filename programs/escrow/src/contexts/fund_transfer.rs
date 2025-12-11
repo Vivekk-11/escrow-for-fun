@@ -18,7 +18,7 @@ pub struct FundTransfer<'info> {
     pub mint_a: Account<'info, Mint>,
     pub mint_b: Account<'info, Mint>,
 
-    /// Check It's user_a, don't worry!
+    /// CHECK: IDK
     pub user_a: AccountInfo<'info>,
 
     #[account(

@@ -15,6 +15,7 @@ pub struct Initialize<'info> {
     pub mint_a: Account<'info, Mint>,
     pub mint_b: Account<'info, Mint>,
 
+    /// CHECK: IDK
     pub user_a: AccountInfo<'info>,
 
     #[account(
@@ -25,7 +26,7 @@ pub struct Initialize<'info> {
     )]
     pub user_a_ata: Account<'info, TokenAccount>,
 
-    /// Check I don't know!
+    /// CHECK: IDK
     pub user_b: AccountInfo<'info>,
 
     #[account(

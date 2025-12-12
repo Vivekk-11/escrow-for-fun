@@ -1,13 +1,10 @@
-use anchor_lang::Accounts;
-
 use anchor_lang::prelude::*;
-use anchor_spl::associated_token::AssociatedToken;
-use anchor_spl::token::Mint;
-use anchor_spl::token::Token;
-use anchor_spl::token::TokenAccount;
+use anchor_spl::{
+    associated_token::AssociatedToken,
+    token::{Mint, Token, TokenAccount},
+};
 
-use crate::errors::ErrorCode;
-use crate::state::escrow::Escrow;
+use crate::{errors::ErrorCode, state::escrow::Escrow};
 
 #[derive(Accounts)]
 #[instruction(name: String)]
@@ -15,10 +12,14 @@ pub struct FundTransfer<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    pub mint_a: Account<'info, Mint>,
-    pub mint_b: Account<'info, Mint>,
+    pub mint_a: Box<Account<'info, Mint>>,
+    pub mint_b: Box<Account<'info, Mint>>,
 
     /// CHECK: IDK
+    #[account(
+        mut,
+        constraint = user_a.key() == escrow.user_a @ ErrorCode::InvalidUser
+    )]
     pub user_a: AccountInfo<'info>,
 
     #[account(
@@ -26,7 +27,7 @@ pub struct FundTransfer<'info> {
         associated_token::mint = mint_a,
         associated_token::authority = user_a,
     )]
-    pub user_a_ata: Account<'info, TokenAccount>,
+    pub user_a_ata: Box<Account<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -34,14 +35,14 @@ pub struct FundTransfer<'info> {
         associated_token::mint = mint_b,
         associated_token::authority = user_a,
     )]
-    pub user_a_ata_mint_b: Account<'info, TokenAccount>,
+    pub user_a_ata_mint_b: Box<Account<'info, TokenAccount>>,
 
     #[account(
         mut,
         associated_token::mint = mint_b,
         associated_token::authority = signer,
     )]
-    pub user_b_ata: Account<'info, TokenAccount>,
+    pub user_b_ata: Box<Account<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -49,21 +50,21 @@ pub struct FundTransfer<'info> {
         associated_token::mint = mint_a,
         associated_token::authority = signer,
     )]
-    pub user_b_ata_mint_a: Account<'info, TokenAccount>,
+    pub user_b_ata_mint_a: Box<Account<'info, TokenAccount>>,
 
     #[account(
         mut,
-        token::mint = mint_a,
-        token::authority = escrow,
+        associated_token::mint = mint_a,
+        associated_token::authority = escrow,
     )]
-    pub vault_a: Account<'info, TokenAccount>,
+    pub vault_a: Box<Account<'info, TokenAccount>>,
 
     #[account(
         mut,
-        token::mint = mint_b,
-        token::authority = escrow,
+        associated_token::mint = mint_b,
+        associated_token::authority = escrow,
     )]
-    pub vault_b: Account<'info, TokenAccount>,
+    pub vault_b: Box<Account<'info, TokenAccount>>,
 
     #[account(
         mut,
@@ -72,7 +73,7 @@ pub struct FundTransfer<'info> {
         constraint = signer.key() == escrow.user_b @ ErrorCode::InvalidUser,
         close = user_a
     )]
-    pub escrow: Account<'info, Escrow>,
+    pub escrow: Box<Account<'info, Escrow>>,
 
     pub system_program: Program<'info, System>,
     pub token_program: Program<'info, Token>,

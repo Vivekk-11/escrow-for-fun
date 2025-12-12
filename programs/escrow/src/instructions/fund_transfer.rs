@@ -9,7 +9,7 @@ use crate::contexts::fund_transfer::FundTransfer;
 
 pub fn handler(ctx: Context<FundTransfer>, name: String, amount: u64) -> Result<()> {
     let user_a = ctx.accounts.user_a.key();
-    let seeds = &[b"escrow".as_ref(), user_a.as_ref(), name.as_bytes()];
+    let seeds = &[b"escrow".as_ref(), user_a.as_ref(), name.as_bytes(), &[ctx.bumps.escrow]];
     let signer_seeds = &[&seeds[..]];
 
     // deposit from user_b_ata to vault_b.
@@ -45,6 +45,8 @@ pub fn handler(ctx: Context<FundTransfer>, name: String, amount: u64) -> Result<
         ctx.accounts.user_b_ata_mint_a.key(),
         ErrorCode::InvalidATA
     );
+
+    ctx.accounts.vault_b.reload()?;
 
     // transfer from vault_b to user_a_mint_b
     let transfer_accounts_user_a = Transfer {
@@ -96,11 +98,13 @@ pub fn handler(ctx: Context<FundTransfer>, name: String, amount: u64) -> Result<
         authority: ctx.accounts.escrow.to_account_info(),
     };
 
+    msg!("fourth cpi!!!");
     token::close_account(CpiContext::new_with_signer(
         ctx.accounts.token_program.to_account_info(),
         close_vault_b,
         signer_seeds,
     ))?;
+    msg!("after fourth cpi!!!");
 
     Ok(())
 }

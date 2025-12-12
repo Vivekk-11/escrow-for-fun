@@ -32,16 +32,16 @@ pub struct Initialize<'info> {
     #[account(
         init,
         payer = signer,
-        token::mint = mint_a,
-        token::authority = escrow
+        associated_token::mint = mint_a,
+        associated_token::authority = escrow
     )]
     pub vault_a: Account<'info, TokenAccount>,
 
     #[account(
         init,
         payer = signer,
-        token::mint = mint_b,
-        token::authority = escrow
+        associated_token::mint = mint_b,
+        associated_token::authority = escrow
     )]
     pub vault_b: Account<'info, TokenAccount>,
 

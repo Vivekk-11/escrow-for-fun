@@ -19,7 +19,7 @@ pub fn handler(ctx: Context<Cancel>, name: String) -> Result<()> {
 
     // transfer all the amount from vault_a to the user_ata
     let signer = ctx.accounts.signer.key();
-    let seeds = &[b"escrow", signer.as_ref(), name.as_bytes()];
+    let seeds = &[b"escrow", signer.as_ref(), name.as_bytes(), &[ctx.bumps.escrow]];
     let signer_seeds = &[&seeds[..]];
 
     let transfer_accounts = Transfer {
@@ -34,7 +34,9 @@ pub fn handler(ctx: Context<Cancel>, name: String) -> Result<()> {
         signer_seeds,
     );
 
+    msg!("Before first cpi");
     token::transfer(cpi_ctx, ctx.accounts.vault_a.amount)?;
+    msg!("After first cpi");
 
     // close vault a
     let close_a = CloseAccount {
@@ -43,11 +45,13 @@ pub fn handler(ctx: Context<Cancel>, name: String) -> Result<()> {
         authority: ctx.accounts.escrow.to_account_info(),
     };
 
+    msg!("Before second cpi");
     token::close_account(CpiContext::new_with_signer(
         ctx.accounts.token_program.to_account_info(),
         close_a,
         signer_seeds,
     ))?;
+    msg!("After second cpi");
 
     // close vault b
     let close_b = CloseAccount {
@@ -56,11 +60,13 @@ pub fn handler(ctx: Context<Cancel>, name: String) -> Result<()> {
         authority: ctx.accounts.escrow.to_account_info(),
     };
 
+    msg!("Before third cpi!");
     token::close_account(CpiContext::new_with_signer(
         ctx.accounts.token_program.to_account_info(),
         close_b,
         signer_seeds,
     ))?;
-
+    msg!("After third cpi!");
+    
     Ok(())
 }
